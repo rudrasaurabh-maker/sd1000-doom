@@ -1,0 +1,39 @@
+name: Build IXUS 145 DOOM
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Toolchain and Patch
+        run: |
+          grep -n -i "e80000\|raw" src/gui_doom.c
+          cat src/doom_blob.ld
+          wget -q https://github.com
+          tar -xzf xpack-arm-none-eabi-gcc-11.3.1-1.1-linux-x64.tar.gz
+          echo "$PWD/xpack-arm-none-eabi-gcc-11.3.1-1.1/bin" >> $GITHUB_PATH
+          sed -i 's/0x00E80000/0x02f95138/g; s/0x00e80000/0x02f95138/g' src/doom_blob.ld
+          sed -i 's/0x10E80000/0x42f95138/g; s/0x10e80000/0x42f95138/g' src/gui_doom.c
+          sed -i 's/0x00E80000/0x02f95138/g; s/0x00e80000/0x02f95138/g' src/gui_doom.c
+          sed -i 's/0x10000000/0x40000000/g' src/gui_doom.c
+
+      - name: Build DOOM and CHDK Module
+        run: |
+          chmod +x build-blob.sh
+          ./build-blob.sh
+          sudo apt-get update && sudo apt-get install -y subversion
+          svn checkout --username guest --password guest https://assembla.com chdk
+          cp src/gui_doom.c src/doom_chdk_abi.h chdk/modules/games/
+          echo "FMODULES += doom.flt" >> chdk/modules/Makefile
+          make -C chdk PLATFORM=ixus145_elph135 PLATFORMSUB=100c fir
+
+      - name: Upload Binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: ixus145-doom
+          path: |
+            DOOM.BIN
+            chdk/CHDK/MODULES/doom.flt
+            chdk/bin/DISKBOOT.BIN
