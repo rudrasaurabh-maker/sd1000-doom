@@ -28,7 +28,7 @@ jobs:
           DOM="assembla.com"
           svn checkout --username guest --password guest "https://${SUB}.${DOM}/svn/chdk/trunk" chdk
           cp src/gui_doom.c src/doom_chdk_abi.h chdk/modules/games/
-          echo "FMODULES += doom.flt" >> chdk/modules/Makefile
+          sed -i 's/tetris.flt/tetris.flt doom.flt/' chdk/modules/Makefile
           make -C chdk PLATFORM=ixus145_elph135 PLATFORMSUB=100c fir
 
       - name: Upload Binaries
