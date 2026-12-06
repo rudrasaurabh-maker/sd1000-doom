@@ -28,8 +28,10 @@ jobs:
           DOM="assembla.com"
           svn checkout --username guest --password guest "https://${SUB}.${DOM}/svn/chdk/trunk" chdk
           cp src/gui_doom.c src/doom_chdk_abi.h chdk/modules/games/
-          sed -i 's/tetris.flt/tetris.flt doom.flt/' chdk/modules/Makefile
+          cat chdk/modules/Makefile
+          sed -i 's/tetris.o/tetris.o doom.o/g; s/tetris.flt/tetris.flt doom.flt/g' chdk/modules/Makefile
           make -C chdk PLATFORM=ixus145_elph135 PLATFORMSUB=100c fir
+          find chdk -name "doom.flt"
 
       - name: Upload Binaries
         uses: actions/upload-artifact@v4
@@ -37,5 +39,5 @@ jobs:
           name: ixus145-doom
           path: |
             DOOM.BIN
-            chdk/CHDK/MODULES/doom.flt
+            **/doom.flt
             chdk/bin/DISKBOOT.BIN
